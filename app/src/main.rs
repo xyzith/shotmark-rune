@@ -44,6 +44,9 @@ fn on_key(s: &mut Shot, ev: &KeyEvent, tx: &mut Tx) -> bool {
     true
 }
 
+#[cfg(windows)]
+const EXE_ICON_RESOURCE: u16 = 1;
+
 /// Hiding keeps the window and GPU surface, so reopening from the tray skips their setup.
 fn hide_instead_of_close(s: &mut Shot, _: &mut Tx) -> CloseResponse {
     match &s.handle {
@@ -59,6 +62,8 @@ fn main() {
     if !rune::single_instance(system::APP_ID) {
         return;
     }
+    #[cfg(windows)]
+    rune::set_app_icon_resource(EXE_ICON_RESOURCE);
     let mut app = App::new(AppSpec::<Shot> { on_key: Some(on_key), ..AppSpec::new("shotmark", (1100.0, 760.0), init, view::view) })
         .keep_running()
         .on_close_request(hide_instead_of_close)

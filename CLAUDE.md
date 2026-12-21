@@ -49,8 +49,11 @@ the pipe only with `--features rune/tooling`.
   otherwise.
 - **Closing hides the window** (`on_close_request` → `Defer` + `AppHandle::hide`) so the tray
   reopens it without rebuilding the GPU surface.
-- **App id is `com.shotmark.rune`**, distinct from the Tauri build's `com.shotmark.app`; sharing it
-  merged single-instance and toast identity with the installed app.
+- **App id is `com.shotmark.rune`** (`.dev` suffix in debug builds), distinct from the Tauri
+  build's `com.shotmark.app`. A shared id makes `single_instance` hand the launch to the other
+  running copy and exit, so a debug run would just pop the installed app's window.
+- **Icons come from the exe's resources** (`build.rs` embeds `icons/icon.ico` and the manifest;
+  `main` calls `set_app_icon_resource`). Rune sets no window or taskbar icon on its own.
 - **Inspector scripts:** key steps take `"name"` (`{"type":"key","name":"Enter"}`); a multi-char
   `"type"` step drops characters, so use `{"type":"ime","commit":"…"}`. Under `--inspect-socket`
   file dialogs are virtual: answer with `{"type":"file-dialog","path":"C:/…"}`.

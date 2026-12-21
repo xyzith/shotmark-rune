@@ -9,7 +9,7 @@ use crate::capture::{clipboard_owner_exe, is_screenshot_owner};
 use crate::state::RawImage;
 use crate::Shot;
 
-pub const APP_ID: &str = "com.shotmark.rune";
+pub const APP_ID: &str = if cfg!(debug_assertions) { "com.shotmark.rune.dev" } else { "com.shotmark.rune" };
 pub const HIDDEN_ARG: &str = "--hidden";
 const PAUSE_ID: &str = "pause";
 const AUTOSTART_ID: &str = "autostart";

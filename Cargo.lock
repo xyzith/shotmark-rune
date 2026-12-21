@@ -824,6 +824,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "rune-update"
+version = "0.0.1"
+source = "git+https://github.com/anomalyco/rune?rev=1e46fcb9042bca9597dbc53c7a0294bb809d1920#1e46fcb9042bca9597dbc53c7a0294bb809d1920"
+
+[[package]]
 name = "rune-vector"
 version = "0.0.1"
 source = "git+https://github.com/anomalyco/rune?rev=1e46fcb9042bca9597dbc53c7a0294bb809d1920#1e46fcb9042bca9597dbc53c7a0294bb809d1920"
@@ -975,6 +980,7 @@ version = "0.1.0"
 dependencies = [
  "rune",
  "rune-notify",
+ "rune-update",
  "shotmark-core",
  "windows",
 ]
