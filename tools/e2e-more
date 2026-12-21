@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Run after tools/e2e against the same window: IME commit, Delete, save PNG/WebP, open file.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source tools/env.sh
+out="$wsl_target/e2e"
+win_out=$(echo "$win_target/e2e" | tr '\\\\' /)
+step() { tools/inspect input "$1" >/dev/null; sleep "${2:-0.4}"; }
+layers() { tools/inspect tree | python3 -c "
+import json, sys
+els = json.load(sys.stdin)['tree']['elements']
+paper = next(e['path'] for e in els if e.get('key') == 'paper')
+print(sum(1 for e in els if e['path'].startswith(paper + '/') and e['path'].count('/') == paper.count('/') + 1))"; }
+step '[{"type":"tap","key":"notice-close"}]'
+before=$(layers)
+step '[{"type":"tap","key":"tool-text"}]'
+step '[{"type":"tap","x":300,"y":600}]'
+step '[{"type":"ime","commit":"看這裡 Look"}]'
+step '[{"type":"key","name":"Enter"}]'
+tools/inspect tree | grep -q '看這裡 Look' && echo "ime commit: whole string kept" || { echo "ime commit: text lost"; exit 1; }
+after=$(layers); echo "layers $before -> $after (expect +1)"; [ "$after" -eq $((before + 1)) ]
+step '[{"type":"tap","key":"tool-arrow"}]'
+step '[{"type":"tap","x":312,"y":606}]'
+step '[{"type":"key","name":"Delete"}]'
+gone=$(layers); echo "after Delete: $gone (expect $before)"; [ "$gone" -eq "$before" ]
+for fmt in png webp; do
+  rm -f "$out/saved.$fmt"
+  step '[{"type":"tap","key":"format"}]'
+  step "[{\"type\":\"tap\",\"key\":\"format-$fmt\"}]"
+  step '[{"type":"tap","key":"save"}]'
+  step "[{\"type\":\"file-dialog\",\"path\":\"$win_out/saved.$fmt\"}]" 0
+  for _ in $(seq 50); do [ -s "$out/saved.$fmt" ] && break; sleep 0.2; done
+  sleep 0.5
+  python3 -c "from PIL import Image; im = Image.open('$out/saved.$fmt'); print('saved $fmt', im.format, im.size)"
+done
+step '[{"type":"tap","key":"open"}]'
+step "[{\"type\":\"file-dialog\",\"path\":\"$win_out/saved.png\"}]" 1.5
+echo "after open: $(layers) layers (expect 1, the base image)"; [ "$(layers)" -eq 1 ]

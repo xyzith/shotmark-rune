@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rune": {
+      "command": "rune.exe",
+      "args": ["inspect", "--socket", "\\\\.\\pipe\\shotmark-dev", "mcp"]
+    }
+  }
+}

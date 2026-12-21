@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Runs the Windows cargo against this WSL checkout; target dir stays on NTFS.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+source "$root/tools/env.sh"
+manifest=$(wslpath -w "$root/Cargo.toml")
+cd /mnt/c
+exec cmd.exe /c "set CARGO_TARGET_DIR=$win_target&& cargo +1.99.1 $* --manifest-path $manifest 2>&1"

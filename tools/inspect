@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# rune inspect against the running debug build; snap paths may be WSL paths.
+set -euo pipefail
+args=()
+for a in "$@"; do
+  if [[ "$a" == /* && "$a" == *.png ]]; then args+=("$(wslpath -w "$(dirname "$a")")\\$(basename "$a")"); else args+=("$a"); fi
+done
+exec rune.exe inspect --socket '\\.\pipe\shotmark-dev' --compact "${args[@]}" </dev/null

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Restarts the debug build on Windows with the inspector pipe the .mcp.json server talks to.
+set -euo pipefail
+source "$(dirname "$0")/env.sh"
+exe="${EXE:-$win_target\\debug\\shotmark.exe}"
+pipe='\\.\pipe\shotmark-dev'
+extra=""
+for a in "$@"; do extra+=",'$a'"; done
+cd /mnt/c
+powershell.exe -NoProfile -Command "Get-Process shotmark -EA 0 | Where-Object { \$_.Path -like '*shotmark-rune-target*' } | Stop-Process -Force; Start-Sleep -Milliseconds 300; Start-Process -FilePath '$exe' -ArgumentList '--inspect-socket','$pipe'$extra -RedirectStandardError \$env:TEMP\\shotmark-err.txt -RedirectStandardOutput \$env:TEMP\\shotmark-out.txt" </dev/null >/dev/null 2>&1 &
+sleep 2
